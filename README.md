@@ -1,14 +1,17 @@
 # Calidad y gobierno del dato en subvenciones públicas
 
+![Tests](https://github.com/beagarciaoliva/calidad-datos-subvenciones-baleares/actions/workflows/tests.yml/badge.svg)
+
 Pipeline en Python para evaluar y mejorar la calidad de un dataset público real: las concesiones de subvenciones de la Comunidad Autónoma de las Illes Balears en 2025.
 
-El proyecto reproduce a pequeña escala un ciclo de gobierno del dato: identificar anomalías, definir reglas de negocio con severidad , separar los registros fiables de las incidencias, proteger los datos personales y documentar cada decisión.
+El proyecto reproduce a pequeña escala un ciclo de gobierno del dato: identificar anomalías, definir reglas de negocio con severidad, separar los registros fiables de las incidencias, proteger los datos personales y documentar cada decisión.
 
 ## Qué demuestra este proyecto
 
 - Un flujo completo de calidad del dato con código abierto (Python y pandas), como alternativa a herramientas comerciales de calidad e integración.
 - Reglas de calidad documentadas, cada una con su severidad (ERROR / AVISO) y su motivo de negocio.
 - Validación de las reglas con errores sintéticos inyectados en una copia.
+- Código modular (`src/calidad`) con tests automáticos que se ejecutan en GitHub Actions.
 - Tratamiento de datos personales (GDPR): seudonimización reversible y anonimización con comprobación de k-anonimato.
 
 ## Datos
@@ -31,8 +34,13 @@ El proyecto reproduce a pequeña escala un ciclo de gobierno del dato: identific
 
 ```
 ├── README.md
+├── requirements.txt
+├── pytest.ini
 ├── .gitignore
-└── notebooks/    Cuaderno con todo el análisis
+├── .github/workflows/    Tests automáticos (GitHub Actions)
+├── src/calidad/          Reglas de calidad (módulo de Python)
+├── tests/                Tests con datos sintéticos
+└── notebooks/            Cuaderno con todo el análisis
 ```
 
 La carpeta `data/` se crea en local y está excluida del control de versiones (`.gitignore`).
@@ -42,7 +50,7 @@ La carpeta `data/` se crea en local y está excluida del control de versiones (`
 1. **Lectura** del fichero como texto, con la codificación y el separador correctos.
 2. **Perfilado**: tipos, nulos, valores distintos, longitudes máximas y duplicados.
 3. **Conversión de tipos**: el importe viene como texto con símbolo € y coma decimal, y la fecha en formato dd/mm/aaaa.
-4. **Reglas de calidad**: cada regla tiene nombre, severidad y motivo. Se definen en una función reutilizable.
+4. **Reglas de calidad**: cada regla tiene nombre, severidad y motivo. Se definen en el módulo `src/calidad/reglas.py`, cubierto por tests automáticos.
 5. **Segregación**: los registros con algún ERROR van a la tabla de rechazados con su motivo; el resto pasa a la tabla de válidos, con los AVISOS anotados.
 6. **Validación de las reglas** con errores sintéticos.
 7. **Seudonimización** y **anonimización** de los datos personales.
@@ -136,7 +144,7 @@ git clone https://github.com/beagarciaoliva/calidad-datos-subvenciones-baleares.
 cd calidad-datos-subvenciones-baleares
 python -m venv .venv
 .venv\Scripts\activate        # en Windows (PowerShell)
-pip install pandas numpy ipykernel
+pip install -r requirements.txt
 ```
 
 1. Descarga el CSV de concesiones de 2025 desde el [Portal de Transparencia de Baleares](https://www.caib.es/sites/transparencia/es/concesiones_de_subvenciones/) y guárdalo en una carpeta `data/` (no se versiona).
@@ -146,9 +154,18 @@ pip install pandas numpy ipykernel
 
 Las cifras del README deberían reproducirse con el fichero de 2025 descargado en la fecha indicada; si la fuente ha cambiado, pueden variar ligeramente.
 
-## Próximos pasos
+## Tests
 
-- [ ] Separar los avisos sistémicos de los avisos por registro con un umbral explícito.
-- [ ] Pasar las reglas a funciones reutilizables en un módulo `.py` con tests automáticos.
-- [ ] Guardar los resultados en un almacenamiento en la nube y automatizar la ejecución.
-- [ ] Reglas avanzadas: importes atípicos por convocatoria, posible fraccionamiento y consistencia entre NIF y nombre.
+Las reglas están cubiertas por tests con registros sintéticos (no usan datos reales). Para ejecutarlos, con el entorno virtual activado:
+
+```bash
+pytest
+```
+
+Además, se ejecutan automáticamente en GitHub Actions con cada cambio.
+
+## Posibles mejoras
+
+- Separar los avisos sistémicos de los avisos por registro con un umbral explícito.
+- Guardar los resultados en un almacenamiento en la nube y automatizar la ejecución.
+- Ampliar a otros ficheros anuales y comunidades autónomas para comparar la calidad entre fuentes.
