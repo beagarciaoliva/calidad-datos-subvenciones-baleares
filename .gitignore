@@ -1,0 +1,6 @@
+.venv/
+data/
+*.csv
+*equivalencias*
+__pycache__/
+.ipynb_chackpoints/
